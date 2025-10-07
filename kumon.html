@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adaptive Kumon Math Trainer - Day 98</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: #4a5568;
+            margin-bottom: 20px;
+        }
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        .category-btn {
+            background-color: #4299e1;
+            color: white;
+        }
+        .category-btn:hover {
+            background-color: #3182ce;
+        }
+        .submit-btn {
+            background-color: #48bb78;
+            color: white;
+            margin-top: 10px;
+        }
+        .submit-btn:hover {
+            background-color: #38a169;
+        }
+        .back-btn {
+            background-color: #ed8936;
+            color: white;
+            margin: 10px;
+        }
+        .back-btn:hover {
+            background-color: #dd6b20;
+        }
+        .new-lesson-btn {
+            background-color: #9f7aea;
+            color: white;
+            margin: 10px;
+        }
+        .new-lesson-btn:hover {
+            background-color: #805ad5;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+        .stat {
+            background: #e2e8f0;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        .question {
+            font-size: 24px;
+            margin: 20px 0;
+            min-height: 40px;
+        }
+        input {
+            padding: 10px;
+            font-size: 18px;
+            border: 1px solid #cbd5e0;
+            border-radius: 5px;
+            width: 100px;
+            text-align: center;
+        }
+        .feedback {
+            font-size: 18px;
+            margin: 10px 0;
+            min-height: 30px;
+        }
+        .correct { color: #38a169; }
+        .wrong { color: #e53e3e; }
+        .badge {
+            display: none;
+            background: gold;
+            color: #333;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            animation: pulse 0.5s;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .hint {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 5px;
+        }
+        .time-display {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 10px;
+        }
+        #lesson-summary {
+            display: none;
+            margin: 20px 0;
+        }
+        .summary-stat {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        .history {
+            margin-top: 20px;
+            text-align: left;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .history h3 {
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .history-item {
+            background: #f7fafc;
+            padding: 5px;
+            margin: 5px 0;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        .progress-question {
+            font-size: 14px;
+            color: #718096;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Adaptive Kumon Math Trainer</h1>
+        <div id="category-selection">
+            <p>Select a math category to begin:</p>
+            <div class="category-buttons">
+                <button class="category-btn" onclick="startGame('addsub')">Addition/Subtraction</button>
+                <button class="category-btn" onclick="startGame('multdiv')">Multiplication/Division</button>
+                <button class="category-btn" onclick="startGame('fracdec')">Fractions/Decimals</button>
+                <button class="category-btn" onclick="startGame('alg')">Algebra Basics</button>
+            </div>
+            <div class="history" id="history"></div>
+        </div>
+        <div id="game" style="display: none;">
+            <button class="back-btn" onclick="goBackToMenu()">← Go Back to Menu</button>
+            <div class="stats">
+                <div class="stat">Streak: <span id="streak">0</span></div>
+                <div class="stat">Accuracy: <span id="accuracy">100%</span></div>
+                <div class="stat">Difficulty: <span id="difficulty">Easy</span></div>
+                <div class="stat">Score: <span id="score">0</span></div>
+                <div class="stat">Q: <span id="questionCount">0</span>/10</div>
+            </div>
+            <div class="time-display" id="timeDisplay">Time: 0s</div>
+            <div class="progress-question" id="progressQuestion"></div>
+            <div class="question" id="question"></div>
+            <input type="text" id="answer" placeholder="Your answer" onkeypress="if(event.key==='Enter') checkAnswer();">
+            <button class="submit-btn" id="submitBtn" onclick="checkAnswer()">Submit</button>
+            <div class="feedback" id="feedback"></div>
+            <div class="badge" id="badge">Mastery Unlocked! 🎉</div>
+            <div class="hint" id="hint"></div>
+            <div id="lesson-summary">
+                <h2>Lesson Complete!</h2>
+                <div class="summary-stat">Lesson Score: <span id="lessonScore">0</span>/1000</div>
+                <div class="summary-stat">Accuracy: <span id="lessonAccuracy">100%</span></div>
+                <div class="summary-stat">Avg Time: <span id="avgTime">--</span>s</div>
+                <button class="new-lesson-btn" onclick="startNewLesson()">Start New Lesson</button>
+                <button class="back-btn" onclick="goBackToMenu()">Back to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentCategory = '';
+        let currentQuestion = '';
+        let correctAnswer = 0;
+        let streak = 0;
+        let totalQuestions = 0;
+        let correctCount = 0;
+        let difficulty = 1; // 1: easy, 2: medium, 3: hard
+        let totalScore = parseInt(localStorage.getItem('kumonTotalScore') || '0');
+        let questionsInLesson = 0;
+        let lessonScore = 0;
+        let lessonTimes = [];
+        let startTime = 0;
+        let difficultyRanges = {
+            easy: { min: 1, max: 10 },
+            medium: { min: 5, max: 50 },
+            hard: { min: 10, max: 100 }
+        };
+
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('kumonHistory') || '[]');
+            const historyDiv = document.getElementById('history');
+            if (history.length === 0) {
+                historyDiv.innerHTML = '<h3>Past Lessons</h3><p>No lessons completed yet. Be the first!</p>';
+                return;
+            }
+            let html = '<h3>Past Lessons (Last 10)</h3>';
+            const recent = history.slice(-10).reverse(); // Oldest to newest for progression view
+            recent.forEach(item => {
+                const date = new Date(item.date).toLocaleDateString();
+                const cat = item.category.toUpperCase().replace(/([A-Z])/g, ' $1').trim();
+                html += `<div class="history-item">${date} - ${cat}: ${item.score}/1000 (${item.accuracy}%)</div>`;
+            });
+            historyDiv.innerHTML = html;
+        }
+
+        function startGame(category) {
+            currentCategory = category;
+            resetLessonStats();
+            document.getElementById('category-selection').style.display = 'none';
+            document.getElementById('game').style.display = 'block';
+            document.getElementById('lesson-summary').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'inline-block';
+            generateQuestion();
+            updateStats();
+        }
+
+        function startNewLesson() {
+            resetLessonStats();
+            generateQuestion();
+            updateStats();
+            document.getElementById('lesson-summary').style.display = 'none';
+            document.getElementById('submitBtn').style.display = 'inline-block';
+        }
+
+        function resetLessonStats() {
+            streak = 0;
+            questionsInLesson = 0;
+            lessonScore = 0;
+            lessonTimes = [];
+            correctCountInLesson = 0; // For lesson accuracy
+            difficulty = 1;
+        }
+
+        function goBackToMenu() {
+            document.getElementById('game').style.display = 'none';
+            document.getElementById('category-selection').style.display = 'block';
+            document.getElementById('hint').innerHTML = '';
+            loadHistory();
+            // totalScore persists
+        }
+
+        function generateQuestion() {
+            let a, b, questionText = '';
+            const range = difficultyRanges[difficulty === 1 ? 'easy' : difficulty === 2 ? 'medium' : 'hard'];
+            a = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+            b = Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
+
+            switch(currentCategory) {
+                case 'addsub':
+                    if (Math.random() > 0.5) {
+                        correctAnswer = a + b;
+                        questionText = `${a} + ${b} = ?`;
+                    } else {
+                        correctAnswer = a - b;
+                        questionText = `${a} - ${b} = ?`;
+                    }
+                    break;
+                case 'multdiv':
+                    if (Math.random() > 0.5) {
+                        correctAnswer = a * b;
+                        questionText = `${a} × ${b} = ?`;
+                    } else {
+                        if (b === 0) b = 1; // Avoid division by zero
+                        correctAnswer = a / b;
+                        questionText = `${a} ÷ ${b} = ?`;
+                        if (correctAnswer !== Math.floor(correctAnswer)) correctAnswer = parseFloat(correctAnswer.toFixed(2));
+                    }
+                    break;
+                case 'fracdec':
+                    // Simple decimal addition for now
+                    let decA = (a / 10).toFixed(1);
+                    let decB = (b / 10).toFixed(1);
+                    correctAnswer = parseFloat((parseFloat(decA) + parseFloat(decB)).toFixed(1));
+                    questionText = `${decA} + ${decB} = ?`;
+                    break;
+                case 'alg':
+                    // Simple solve for x: ax + b = c
+                    let c = a * 3 + b; // Ensure integer solution
+                    correctAnswer = 3;
+                    questionText = `Solve for x: ${a}x + ${b} = ${c}`;
+                    document.getElementById('hint').innerHTML = 'Hint: Isolate x by subtracting b and dividing by a.';
+                    break;
+            }
+            currentQuestion = questionText;
+            document.getElementById('question').innerHTML = currentQuestion;
+            document.getElementById('progressQuestion').innerHTML = `Question ${questionsInLesson + 1}/10`;
+            document.getElementById('answer').value = '';
+            document.getElementById('feedback').innerHTML = '';
+            document.getElementById('hint').innerHTML = currentCategory === 'alg' ? 'Hint: Isolate x by subtracting b and dividing by a.' : '';
+            startTime = Date.now();
+            updateTimer();
+        }
+
+        function updateTimer() {
+            if (startTime > 0) {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                document.getElementById('timeDisplay').innerHTML = `Time: ${elapsed}s`;
+            }
+            if (document.getElementById('game').style.display !== 'none' && questionsInLesson < 10) {
+                requestAnimationFrame(updateTimer);
+            }
+        }
+
+        let correctCountInLesson = 0;
+
+        function checkAnswer() {
+            if (questionsInLesson >= 10) return;
+            const userAnswer = parseFloat(document.getElementById('answer').value);
+            const timeTaken = (Date.now() - startTime) / 1000; // in seconds
+            questionsInLesson++;
+            if (Math.abs(userAnswer - correctAnswer) < 0.01) { // Tolerance for floats
+                streak++;
+                correctCountInLesson++;
+                totalQuestions++;
+                correctCount++;
+                // Score: 100 points max, decreases by 5 per second over 5s, then floors to 0
+                let questionScore = Math.max(0, 100 - Math.min(timeTaken * 5, 100));
+                lessonScore += Math.floor(questionScore);
+                totalScore += Math.floor(questionScore);
+                lessonTimes.push(timeTaken);
+                document.getElementById('feedback').innerHTML = `Correct! +${Math.floor(questionScore)} pts (${timeTaken.toFixed(1)}s)`;
+                document.getElementById('feedback').className = 'feedback correct';
+                if (streak >= 5) {
+                    difficulty = Math.min(3, difficulty + 1);
+                    document.getElementById('badge').style.display = 'block';
+                    setTimeout(() => { document.getElementById('badge').style.display = 'none'; }, 3000);
+                } else if (streak % 3 === 0) {
+                    difficulty = Math.min(3, difficulty + 1);
+                }
+                // Play chime sound (simple beep via Web Audio API)
+                playSound(800, 0.1);
+            } else {
+                streak = 0;
+                difficulty = Math.max(1, difficulty - 1);
+                totalQuestions++;
+                document.getElementById('feedback').innerHTML = `Wrong. The answer is ${correctAnswer}.`;
+                document.getElementById('feedback').className = 'feedback wrong';
+                lessonTimes.push(timeTaken);
+                // Play lower sound
+                playSound(400, 0.1);
+            }
+            localStorage.setItem('kumonTotalScore', totalScore.toString());
+            updateStats();
+            startTime = 0; // Stop timer
+            document.getElementById('timeDisplay').innerHTML = 'Time: 0s';
+            if (questionsInLesson >= 10) {
+                endLesson();
+            } else {
+                setTimeout(generateQuestion, 1500);
+            }
+        }
+
+        function endLesson() {
+            const lessonAccuracy = questionsInLesson > 0 ? Math.round((correctCountInLesson / questionsInLesson) * 100) : 100;
+            const avgTime = lessonTimes.length > 0 ? (lessonTimes.reduce((a, b) => a + b, 0) / lessonTimes.length).toFixed(1) : 0;
+            document.getElementById('lessonScore').innerHTML = lessonScore;
+            document.getElementById('lessonAccuracy').innerHTML = `${lessonAccuracy}%`;
+            document.getElementById('avgTime').innerHTML = avgTime;
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('lesson-summary').style.display = 'block';
+            // Save to history
+            const history = JSON.parse(localStorage.getItem('kumonHistory') || '[]');
+            history.push({
+                date: new Date().toISOString(),
+                category: currentCategory,
+                score: lessonScore,
+                accuracy: lessonAccuracy
+            });
+            localStorage.setItem('kumonHistory', JSON.stringify(history));
+        }
+
+        function updateStats() {
+            document.getElementById('streak').innerHTML = streak;
+            const acc = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 100;
+            document.getElementById('accuracy').innerHTML = `${acc}%`;
+            const diffText = difficulty === 1 ? 'Easy' : difficulty === 2 ? 'Medium' : 'Hard';
+            document.getElementById('difficulty').innerHTML = diffText;
+            document.getElementById('score').innerHTML = totalScore;
+            document.getElementById('questionCount').innerHTML = questionsInLesson;
+        }
+
+        function playSound(frequency, duration) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        // Load history on start
+        loadHistory();
+    </script>
+</body>
+</html>
